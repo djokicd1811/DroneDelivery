@@ -1,6 +1,19 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<StartupServices xmlns="http://schemas.microsoft.com/2011/01/fabric" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<StartupServices xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/2011/01/fabric">
   <Parameters>
+    <Parameter Name="AssistantService_InstanceCount" Value="-1" />
+    <Parameter Name="AirspaceService_PartitionCount" Value="1" />
+    <Parameter Name="AirspaceService_MinReplicaSetSize" Value="3" />
+    <Parameter Name="AirspaceService_TargetReplicaSetSize" Value="3" />
+    <Parameter Name="DroneService_PartitionCount" Value="1" />
+    <Parameter Name="DroneService_MinReplicaSetSize" Value="3" />
+    <Parameter Name="DroneService_TargetReplicaSetSize" Value="3" />
+    <Parameter Name="OrderService_PartitionCount" Value="1" />
+    <Parameter Name="OrderService_MinReplicaSetSize" Value="3" />
+    <Parameter Name="OrderService_TargetReplicaSetSize" Value="3" />
+    <Parameter Name="DeliveryOrchestrator_PartitionCount" Value="1" />
+    <Parameter Name="DeliveryOrchestrator_MinReplicaSetSize" Value="3" />
+    <Parameter Name="DeliveryOrchestrator_TargetReplicaSetSize" Value="3" />
     <Parameter Name="Client_InstanceCount" Value="-1" />
   </Parameters>
 </StartupServices>

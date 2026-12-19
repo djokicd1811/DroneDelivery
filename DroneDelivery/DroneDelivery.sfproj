@@ -36,9 +36,16 @@
     <Content Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\AirspaceService\AirspaceService.csproj" />
+    <ProjectReference Include="..\AssistantService\AssistantService.csproj">
+      <ServiceLaunchUrl>https://localhost:{ServicePort}/</ServiceLaunchUrl>
+    </ProjectReference>
     <ProjectReference Include="..\Client\Client.csproj">
       <ServiceLaunchUrl>http://localhost:{ServicePort}/</ServiceLaunchUrl>
     </ProjectReference>
+    <ProjectReference Include="..\DeliveryOrchestrator\DeliveryOrchestrator.csproj" />
+    <ProjectReference Include="..\DroneService\DroneService.csproj" />
+    <ProjectReference Include="..\OrderService\OrderService.csproj" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" />
   <PropertyGroup>
