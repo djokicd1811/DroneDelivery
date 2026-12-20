@@ -2,17 +2,17 @@
 <StartupServicesManifest xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.microsoft.com/2011/01/fabric">
   <Parameters>
     <Parameter Name="AssistantService_InstanceCount" DefaultValue="-1" />
-    <Parameter Name="AirspaceService_MinReplicaSetSize" DefaultValue="3" />
-    <Parameter Name="AirspaceService_PartitionCount" DefaultValue="1" />
+    <Parameter Name="AirspaceService_MinReplicaSetSize" DefaultValue="2" />
+    <Parameter Name="AirspaceService_PartitionCount" DefaultValue="4" />
     <Parameter Name="AirspaceService_TargetReplicaSetSize" DefaultValue="3" />
-    <Parameter Name="DroneService_MinReplicaSetSize" DefaultValue="3" />
-    <Parameter Name="DroneService_PartitionCount" DefaultValue="1" />
+    <Parameter Name="DroneService_MinReplicaSetSize" DefaultValue="2" />
+    <Parameter Name="DroneService_PartitionCount" DefaultValue="4" />
     <Parameter Name="DroneService_TargetReplicaSetSize" DefaultValue="3" />
-    <Parameter Name="OrderService_MinReplicaSetSize" DefaultValue="3" />
-    <Parameter Name="OrderService_PartitionCount" DefaultValue="1" />
+    <Parameter Name="OrderService_MinReplicaSetSize" DefaultValue="2" />
+    <Parameter Name="OrderService_PartitionCount" DefaultValue="4" />
     <Parameter Name="OrderService_TargetReplicaSetSize" DefaultValue="3" />
-    <Parameter Name="DeliveryOrchestrator_MinReplicaSetSize" DefaultValue="3" />
-    <Parameter Name="DeliveryOrchestrator_PartitionCount" DefaultValue="1" />
+    <Parameter Name="DeliveryOrchestrator_MinReplicaSetSize" DefaultValue="2" />
+    <Parameter Name="DeliveryOrchestrator_PartitionCount" DefaultValue="4" />
     <Parameter Name="DeliveryOrchestrator_TargetReplicaSetSize" DefaultValue="3" />
     <Parameter Name="Client_InstanceCount" DefaultValue="-1" />
   </Parameters>
@@ -34,7 +34,12 @@
     </Service>
     <Service Name="DroneService" ServicePackageActivationMode="ExclusiveProcess">
       <StatefulService ServiceTypeName="DroneServiceType" TargetReplicaSetSize="[DroneService_TargetReplicaSetSize]" MinReplicaSetSize="[DroneService_MinReplicaSetSize]">
-        <UniformInt64Partition PartitionCount="[DroneService_PartitionCount]" LowKey="-9223372036854775808" HighKey="9223372036854775807" />
+        <NamedPartition>
+          <Partition Name="zone0" />
+          <Partition Name="zone1" />
+          <Partition Name="zone2" />
+          <Partition Name="zone3" />
+        </NamedPartition>
       </StatefulService>
     </Service>
     <Service Name="OrderService" ServicePackageActivationMode="ExclusiveProcess">
