@@ -44,9 +44,13 @@ namespace Client
                                     .UseContentRoot(Directory.GetCurrentDirectory())
                                     .UseServiceFabricIntegration(listener, ServiceFabricIntegrationOptions.None)
                                     .UseUrls(url);
+                        // Stanja (enum) se u JSON-u ispisuju kao tekst, npr. "Free".
+                        builder.Services.ConfigureHttpJsonOptions(o =>
+                            o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
                         var app = builder.Build();
                         app.MapGet("/", () => "Hello World!");
-                        
+                        app.MapSeed();
+
                         return app;
 
                     }))
