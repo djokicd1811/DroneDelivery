@@ -15,6 +15,9 @@ public sealed record OrderRequest
     // Zaglavlje Idempotency-Key iz HTTP zahtjeva.
     [DataMember] public string IdempotencyKey { get; init; } = "";
 
+    // Samo za testni režim (O2): korak 1..4 koji treba da otkaže, 0 = nijedan.
+    [DataMember] public int FailStep { get; init; }
+
     /// <summary>
     /// Id narudžbe se izvodi iz (userId, Idempotency-Key). Isti ključ daje isti id,
     /// pa 100 istih zahtjeva ciljaju jednu narudžbu (O3), a servisi je prepoznaju

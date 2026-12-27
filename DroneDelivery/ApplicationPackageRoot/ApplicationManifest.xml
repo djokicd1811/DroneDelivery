@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <ApplicationManifest xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" ApplicationTypeName="DroneDeliveryType" ApplicationTypeVersion="1.0.0" xmlns="http://schemas.microsoft.com/2011/01/fabric">
   <Parameters>
+    <Parameter Name="TestMode" DefaultValue="false" />
     <Parameter Name="SlotSeconds" DefaultValue="60" />
     <Parameter Name="AssistantService_ASPNETCORE_ENVIRONMENT" DefaultValue="" />
     <Parameter Name="Client_ASPNETCORE_ENVIRONMENT" DefaultValue="" />
@@ -50,6 +51,9 @@
         <Settings>
           <Section Name="World">
             <Parameter Name="SlotSeconds" Value="[SlotSeconds]" />
+          </Section>
+          <Section Name="Test">
+            <Parameter Name="TestMode" Value="[TestMode]" />
           </Section>
         </Settings>
       </ConfigOverride>

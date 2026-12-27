@@ -22,12 +22,14 @@ namespace DeliveryOrchestrator
     {
         private const int MaxStartAttempts = 3;
         private readonly SlotClock _clock;
+        private readonly bool _testMode;
         private readonly ConcurrentDictionary<Guid, bool> _running = new();
 
         public DeliveryOrchestrator(StatefulServiceContext context)
             : base(context)
         {
             _clock = new SlotClock(context);
+            _testMode = TestMode.IsEnabled(context);
         }
 
         protected override IEnumerable<ServiceReplicaListener> CreateServiceReplicaListeners() =>
@@ -40,6 +42,9 @@ namespace DeliveryOrchestrator
             var error = World.ValidateDestination(request.DestinationX, request.DestinationY);
             if (error != null)
                 return OperationResult.Fail(ErrorCode.InvalidDestination, error);
+
+            if (request.FailStep != 0 && !_testMode)
+                return OperationResult.Fail(ErrorCode.InvalidState, "testni režim nije uključen");
 
             var orderId = request.DeriveOrderId();
             var sagas = await SagasAsync();
@@ -66,6 +71,7 @@ namespace DeliveryOrchestrator
                 Distance = distance,
                 Price = World.Price(distance),
                 Step = SagaStep.Started,
+                FailStep = request.FailStep,
                 UpdatedAtUtc = DateTime.UtcNow
             });
             await tx.CommitAsync();
@@ -177,6 +183,8 @@ namespace DeliveryOrchestrator
             {
                 case SagaStep.Started:   // korak 1
                     {
+                        if (s.FailStep == 1)
+                            return s with { Step = SagaStep.Finished, FinalState = OrderState.Rejected, Reason = Injected(1) };
                         var r = await orders.CreateAndBlockAsync(s.TxId("create"), s.OrderId,
                             s.UserId, s.DestinationX, s.DestinationY, s.Price);
                         return r.Success
@@ -187,6 +195,7 @@ namespace DeliveryOrchestrator
                     {
                         Require(await orders.SetStateAsync(
                             s.TxId("state-processing"), s.UserId, s.OrderId, OrderState.Processing));
+                        if (s.FailStep == 2) return Abort(s, OrderState.Rejected, Injected(2));
                         var r = await Proxies.Drone(zone).AssignDroneAsync(s.TxId("assign"), s.OrderId);
                         return r.Success
                             ? s with { Step = SagaStep.DroneAssigned, DroneId = r.Value }
@@ -197,6 +206,7 @@ namespace DeliveryOrchestrator
 
                 case SagaStep.SlotsReserved:   // korak 4
                     {
+                        if (s.FailStep == 4) return Abort(s, OrderState.Rejected, Injected(4));
                         var r = await orders.ChargeAsync(s.TxId("charge"), s.UserId, s.OrderId);
                         return r.Success
                             ? s with { Step = SagaStep.Charged }
@@ -257,8 +267,12 @@ namespace DeliveryOrchestrator
                 OrderId = s.OrderId
             };
 
-            var r = await Proxies.Airspace(sector.X, sector.Y)
-                .ReserveAsync(s.TxId("reserve", k), reservation);
+            // Testni otkaz koraka 3 pada na posljednjem sektoru, pa prethodni
+            // slotovi stvarno budu zauzeti i moraju se osloboditi (3 pokušaja).
+            var r = s.FailStep == 3 && k == s.Distance
+                ? OperationResult.Fail(ErrorCode.InjectedFailure)
+                : await Proxies.Airspace(sector.X, sector.Y)
+                    .ReserveAsync(s.TxId("reserve", k), reservation);
             if (r.Success)
             {
                 var next = s.WithReservation(reservation);
@@ -268,6 +282,7 @@ namespace DeliveryOrchestrator
             return s.Attempt < MaxStartAttempts
                 ? s with { Retrying = true }
                 : Abort(s, OrderState.Rejected,
+                    r.Code == ErrorCode.InjectedFailure ? Injected(3) :
                     r.Code == ErrorCode.SectorClosed ? "sektor je zatvoren" : "nema slobodnog termina");
         }
 
@@ -278,6 +293,8 @@ namespace DeliveryOrchestrator
                 .ReleaseAsync(s.TxId("release", s.ReservedSlots.Length), p));
             return s.WithoutLastReservation();
         }
+
+        private static string Injected(int step) => $"namjerni otkaz koraka {step}";
 
         private static SagaState Abort(SagaState s, OrderState finalState, string reason) =>
             s with { Compensating = true, FinalState = finalState, Reason = reason };

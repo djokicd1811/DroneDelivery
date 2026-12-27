@@ -34,6 +34,9 @@ public sealed record SagaState
     // true dok se oslobađaju slotovi neuspjelog pokušaja (prije sljedećeg polaska).
     [DataMember] public bool Retrying { get; init; }
 
+    // Testni režim: korak koji namjerno otkazuje (0 = nijedan).
+    [DataMember] public int FailStep { get; init; }
+
     // Parovi koje je ova saga stvarno zauzela, po redu rezervacije.
     // Niz, a ne lista: nepromjenljiv je, a DataContract ga bez problema serializuje.
     [DataMember] public SlotReservation[] ReservedSlots { get; init; } = Array.Empty<SlotReservation>();

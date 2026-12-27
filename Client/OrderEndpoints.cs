@@ -22,12 +22,29 @@ namespace Client
                     UserId = body.UserId,
                     DestinationX = body.X,
                     DestinationY = body.Y,
-                    IdempotencyKey = key
+                    IdempotencyKey = key,
+                    // Zaglavlje za testove; orkestrator ga prima samo u testnom režimu.
+                    FailStep = int.TryParse(http.Headers["X-Fail-Step"], out var step) && step is >= 1 and <= 4
+                        ? step : 0
                 };
                 var result = await Proxies.Orchestrator(request.DeriveOrderId()).SubmitOrderAsync(request);
                 return result.Success
                     ? Results.Ok(new { orderId = result.Value })
                     : Results.Conflict(result.Message);
+            });
+
+            // Saga i slotovi koje narudžba još drži (za test skripte).
+            app.MapGet("/api/sagas/{orderId:guid}", async (Guid orderId) =>
+            {
+                var saga = await Proxies.Orchestrator(orderId).GetSagaAsync(orderId);
+                if (saga == null) return Results.NotFound();
+
+                var slots = new List<SlotReservation>();
+                foreach (var s in World.Route(saga.DestinationX, saga.DestinationY))
+                    slots.AddRange((await Proxies.Airspace(s.X, s.Y).GetReservationsAsync())
+                        .Where(r => r.OrderId == orderId && r.SectorX == s.X && r.SectorY == s.Y));
+
+                return Results.Ok(new { saga, slots });
             });
 
             app.MapGet("/api/orders", async (string user) =>
