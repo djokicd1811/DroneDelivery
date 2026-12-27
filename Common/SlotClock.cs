@@ -20,4 +20,7 @@ public sealed class SlotClock
     }
 
     public long Current => World.SlotOf(DateTimeOffset.UtcNow, SlotSeconds);
+
+    public double SecondsUntil(long slot) =>
+        slot * SlotSeconds - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0;
 }

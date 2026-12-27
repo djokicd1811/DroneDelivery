@@ -31,6 +31,9 @@ public sealed record SagaState
 
     [DataMember] public string? DroneId { get; init; }
 
+    // true dok se oslobađaju slotovi neuspjelog pokušaja (prije sljedećeg polaska).
+    [DataMember] public bool Retrying { get; init; }
+
     // Parovi koje je ova saga stvarno zauzela, po redu rezervacije.
     // Niz, a ne lista: nepromjenljiv je, a DataContract ga bez problema serializuje.
     [DataMember] public SlotReservation[] ReservedSlots { get; init; } = Array.Empty<SlotReservation>();

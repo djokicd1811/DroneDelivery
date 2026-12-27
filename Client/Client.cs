@@ -48,7 +48,7 @@ namespace Client
                         builder.Services.ConfigureHttpJsonOptions(o =>
                             o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
                         var app = builder.Build();
-                        app.MapGet("/", () => "Hello World!");
+                        app.MapOrders();
                         app.MapSeed();
 
                         return app;
