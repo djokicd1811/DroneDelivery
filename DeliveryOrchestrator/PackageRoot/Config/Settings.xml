@@ -13,4 +13,7 @@
     <Parameter Name="MyParameter" Value="Value1" />
   </Section>
   -->
+	<Section Name="World">
+		<Parameter Name="SlotSeconds" Value="60" />
+	</Section>
 </Settings>
